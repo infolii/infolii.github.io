@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Supabase Управление</title>
+</head>
+<body>
+<!-- ФОРМА ВВОДА -->
+    <h3>РЕГ</h3>
+    <form id="RgForm">
+        Email: <input type="text" id="inpEmail1" value="" required><br>
+        Пароль: <input type="text" id="inpPass1" value="" required><br>
+        <button type="button" id="RegFormb">Зарег</button>
+    </form>
+
+    <hr>
+<!-- ФОРМА ВВОДА -->
+    <h3>ВХОД</h3>
+    <form id="AuthForm">
+        Email: <input type="text" id="inpEmail2" value="" required><br>
+        Пароль: <input type="text" id="inpPass2" value="" required><br>
+        <button type="button" id="AuthFormb">Войти</button>
+    </form>
+
+    <hr>
+	<!-- ФОРМА ВВОДА -->
+    <h3>Выход</h3>
+    <form id="vihodForm">
+        <button type="button" id="vihodFormb">Выйти</button>
+    </form>
+
+    <hr>
+    <!-- ФОРМА ВВОДА -->
+    <h3>Добавить пользователя</h3>
+    <form id="insertForm">
+        ID: <input type="number" id="inpId" value="3" required><br>
+        Имя: <input type="text" id="inpName" value="Mordor" required><br>
+        Пароль: <input type="text" id="inpPass" value="4354gsdgs" required><br>
+        <button type="button" id="btnInsert">Выполнить INSERT</button>
+    </form>
+
+    <hr>
+
+    <!-- КНОПКА И БЛОК ВЫВОДА -->
+    <h3>Получить данные</h3>
+    <button type="button" id="btnSelect">Выполнить SELECT</button>
+    
+    <h4>Результат работы (JSON):</h4>
+    <pre id="logOutput">Тут отобразится ответ из console.log...</pre>
+
+    <!-- ВАШ ОРИГИНАЛЬНЫЙ СКРИПТ БЕЗ ИЗМЕНЕНИЙ И ДОПОЛНИТЕЛЬНЫЙ КОД СВЯЗИ -->
+    <script src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const client = supabase.createClient("https://vhiyrnzmtocyzrlxiakr.supabase.co", "sb_publishable_iw4D1-0WlA5sWMIzrYIoVw_78iVQisP")
+        
+        /*client
+		.from('users_')
+		.insert({ id: 3, name: 'Mordor',password:'4354gsdgs' })
+		.then(({ data, error}) => {
+		if (error) console.error(error)
+		else console.log(data)})*/
+		client
+			.from('users_')
+			.select('*')
+			.then(({ data, error}) => {
+			if (error) console.error(error)
+			else console.log(data)})
+    </script>
+
+    <!-- Код связи интерфейса со скриптом -->
+<script>
+  // Перехватываем console.log и console.error, чтобы выводить их прямо на экран
+  const pre = document.getElementById('logOutput');
+  
+  console.log = (data) => {
+    pre.innerText = 'Успех (JSON):\n' + JSON.stringify(data, null, 2);
+  };
+  
+  console.error = (err) => {
+    pre.innerText = 'Ошибка:\n' + JSON.stringify(err, null, 2);
+  };
+
+  // Привязка кнопки INSERT к действию
+  document.getElementById('btnInsert').addEventListener('click', () => {
+    const id = parseInt(document.getElementById('inpId').value);
+    const name = document.getElementById('inpName').value;
+    const password = document.getElementById('inpPass').value;
+
+    client.from('users_').insert({ id, name, password }).then(({ data, error }) => {
+      if (error) console.error(error);
+      else console.log(data);
+    });
+  });
+  document.getElementById('RegFormb').addEventListener('click', () => {
+     const email = document.getElementById('inpEmail1').value;
+    const password = document.getElementById('inpPass1').value;
+	client.auth.signUp({email, password }).then(({ data, error }) => {
+      if (error) console.error(error);
+      else console.log(data);
+    });
+  });
+  document.getElementById('vihodFormb').addEventListener('click', () => {
+     client.auth.signOut().then(({ data, error }) => {
+      if (error) console.error(error);
+      else console.log(data);
+    });
+  });
+    document.getElementById('AuthFormb').addEventListener('click', () => {
+    const email = document.getElementById('inpEmail2').value;
+    const password = document.getElementById('inpPass2').value;
+    client.auth.signInWithPassword({email, password }).then(({ data, error }) => {
+      if (error) console.error(error);
+      else console.log(data);
+    });
+  });
+
+  // Привязка кнопки SELECT к действию
+  document.getElementById('btnSelect').addEventListener('click', () => {
+    client.from('users_').select('*').then(({ data, error }) => {
+      if (error) console.error(error);
+      else console.log(data);
+    });
+  });
+</script>
+
+
+</body>
+</html>
