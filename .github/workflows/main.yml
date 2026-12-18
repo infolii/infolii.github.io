@@ -37,12 +37,14 @@ jobs:
         working-directory: flutter_application_1
         run: flutter build web --release
 
-      # 5. Копируем собранный сайт в корень репозитория и пушим от имени бота
-      - name: Deploy to root and Push
+            # 5. Копируем в корневую папку build/web и пушим от имени бота
+      - name: Copy to build/web and Push
         run: |
-          cp -r flutter_application_1/build/web/* .
+          mkdir -p build/web
+          cp -r flutter_application_1/build/web/* build/web/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add .
-          git commit -m "Auto-build: update web [skip ci]" || echo "No changes to commit"
+          git add -f build/web
+          git commit -m "Auto-build: update build/web [skip ci]" || echo "No changes to commit"
           git push
+
