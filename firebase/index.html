@@ -79,8 +79,8 @@
 </div>
 
 <script type="module">
-     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-analytics.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-analytics.js";
     import { 
         getAuth, 
         createUserWithEmailAndPassword, 
@@ -93,53 +93,70 @@
         GithubAuthProvider, 
         OAuthProvider 
     } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+    // Импортируем FCM
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-messaging.js";
 
     const firebaseConfig = {
-	  apiKey: "AIzaSyCRLHEfNIWidkxlexqrN4pcr47eDvQ-LH4",
-	  authDomain: "mobile-15b40.firebaseapp.com",
-	  projectId: "mobile-15b40",
-	  storageBucket: "mobile-15b40.firebasestorage.app",
-	  messagingSenderId: "83934904875",
-	  appId: "1:83934904875:web:9384f7dc17e8dc8994a06e",
-	  measurementId: "G-8TYTHTW1PZ"
-	};
+      apiKey: "AIzaSyCRLHEfNIWidkxlexqrN4pcr47eDvQ-LH4",
+      authDomain: "mobile-15b40.firebaseapp.com",
+      projectId: "mobile-15b40",
+      storageBucket: "mobile-15b40.firebasestorage.app",
+      messagingSenderId: "83934904875",
+      appId: "1:83934904875:web:9384f7dc17e8dc8994a06e",
+      measurementId: "G-8TYTHTW1PZ"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const messaging = getMessaging(app);
 
-    // Слушатель состояния авторизации
+    // Получение FCM-токена
+    async function requestPermissionAndGetToken() {
+        try {
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                // Вставьте ваш VAPID-ключ из Console -> Project settings -> Cloud Messaging
+                const token = await getToken(messaging, { vapidKey: "ВАШ_VAPID_КЛЮЧ" });
+                console.log("FCM Token:", token);
+            }
+        } catch (error) {
+            console.error("Ошибка при получении токена:", error);
+        }
+    }
+
+    // Слушатель уведомлений на переднем плане (Foreground)
+    onMessage(messaging, (payload) => {
+        console.log("Получено уведомление:", payload);
+        alert(`${payload.notification.title}: ${payload.notification.body}`);
+    });
+
     onAuthStateChanged(auth, (user) => {
         const userInfoDiv = document.getElementById('user-info');
         const authFormsDiv = document.getElementById('auth-forms');
 
         if (user) {
-            // Пользователь вошел
             document.getElementById('user-display-name').textContent = user.displayName || "Пользователь";
             document.getElementById('user-email-addr').textContent = user.email;
             
             userInfoDiv.classList.remove('hidden');
             authFormsDiv.classList.add('hidden');
+
+            // Запрашиваем уведомления при входе
+            requestPermissionAndGetToken();
         } else {
-            // Пользователь вышел
             userInfoDiv.classList.add('hidden');
             authFormsDiv.classList.remove('hidden');
         }
     });
 
-    // Выход из аккаунта
     document.getElementById('btn-logout').addEventListener('click', async () => {
-        try {
-            await signOut(auth);
-            alert("Вы вышли из аккаунта!");
-        } catch (e) { alert("Ошибка при выходе: " + e.message); }
+        try { await signOut(auth); alert("Вы вышли из аккаунта!"); } catch (e) { alert("Ошибка: " + e.message); }
     });
 
-    // Регистрация
     document.getElementById('btn-register').addEventListener('click', async () => {
         const name = document.getElementById('reg-name').value;
         const email = document.getElementById('reg-email').value;
         const password = document.getElementById('reg-password').value;
-
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             await updateProfile(userCredential.user, { displayName: name });
@@ -147,17 +164,12 @@
         } catch (e) { alert("Ошибка регистрации: " + e.message); }
     });
 
-    // Вход
     document.getElementById('btn-login').addEventListener('click', async () => {
         const email = document.getElementById('login-email').value;
         const password = document.getElementById('login-password').value;
-
-        try {
-            await signInWithEmailAndPassword(auth, email, password);
-        } catch (e) { alert("Ошибка входа: " + e.message); }
+        try { await signInWithEmailAndPassword(auth, email, password); } catch (e) { alert("Ошибка входа: " + e.message); }
     });
 
-    // Вход через социальные сети
     const handlePopupSignIn = async (provider) => {
         try { await signInWithPopup(auth, provider); } catch (e) { alert("Ошибка: " + e.message); }
     };
@@ -171,5 +183,6 @@
         document.getElementById('login-form').classList.toggle('hidden');
     };
 </script>
+
 </body>
 </html>
